@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#07080d" />
+    <meta name="description" content="Spiel Schach gegen eine selbst geschriebene KI und sieh ihr beim Denken zu." />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <title>Schach-KI</title>
+  </head>
+  <body>
+    <main>
+      <div class="buehne">
+        <div class="tisch">
+          <div id="waage" class="waage" role="img"><div></div></div>
+          <div class="brett">
+            <div id="gitter" class="gitter" role="group" aria-label="Schachbrett"></div>
+            <svg id="pfeile" class="pfeile" viewBox="0 0 8 8" aria-hidden="true"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="tafel">
+        <h1>Schach-KI</h1>
+        <div>
+          <p id="lage" class="lage" aria-live="polite"></p>
+          <p id="eroeffnung" class="leise"></p>
+        </div>
+
+        <section id="rueckblick" class="rueckblick" aria-label="Rückblick auf die Partie" hidden>
+          <div data-teil="kurve" class="kurve" role="slider" tabindex="0" aria-label="Stelle der Partie" aria-valuemin="0">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path data-teil="flaeche" class="flaeche" />
+              <path class="mitte" d="M0 50H100" />
+              <path data-teil="linie" class="linie" />
+            </svg>
+            <span class="oben" aria-hidden="true">Du vorn</span>
+            <span class="unten" aria-hidden="true">KI vorn</span>
+            <i data-teil="punkt" class="punkt" hidden></i>
+            <i data-teil="zeiger" class="zeiger" hidden></i>
+          </div>
+          <div class="deutung">
+            <h3 data-teil="titel"></h3>
+            <p data-teil="text"></p>
+            <p data-teil="stand" class="leise"></p>
+          </div>
+          <div class="schritte">
+            <button type="button" data-teil="anfang" aria-label="Zum Anfang">«</button>
+            <button type="button" data-teil="davor" aria-label="Ein Zug zurück">‹</button>
+            <button type="button" data-teil="danach" aria-label="Ein Zug vor">›</button>
+            <button type="button" data-teil="schluss" aria-label="Zum Ende">»</button>
+            <button type="button" data-teil="zeigeAblauf" class="wichtig">Bester Ablauf</button>
+            <button type="button" id="abhier">Ab hier spielen</button>
+            <button type="button" data-teil="nochmal" hidden>Noch einmal</button>
+            <button type="button" data-teil="schliesse" hidden>Zur Partie</button>
+          </div>
+          <ol data-teil="ablauf" class="ablauf" aria-label="Bester Ablauf" hidden></ol>
+          <table data-teil="bilanz" class="bilanz">
+            <caption>So gut waren die Züge</caption>
+            <thead><tr><td></td><th scope="col">Beste</th><th scope="col">Gut</th><th scope="col">Ungenau</th><th scope="col">Fehler</th><th scope="col">Patzer</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
+
+        <fieldset class="stufen">
+          <legend>Spielstärke: <span id="stufenname"></span></legend>
+          <div id="stufen"></div>
+          <p id="stufentext" class="leise"></p>
+        </fieldset>
+
+        <section id="denken" class="denken" aria-label="So denkt die KI">
+          <label class="schalter"><input type="checkbox" id="zeigen" checked /> <span>Gedanken auf dem Brett zeigen</span></label>
+          <p class="leise">Gelb ist der beste gefundene Zug. Je dicker ein Pfeil, desto länger wurde er geprüft. Stufe 1 bis 3 greifen trotzdem mal daneben.</p>
+          <p id="urteil"></p>
+          <dl>
+            <div><dt>Vorausgedacht</dt><dd id="tiefe"></dd></div>
+            <div><dt>Stellungen geprüft</dt><dd id="stellungen"></dd></div>
+            <div><dt>Äste abgeschnitten</dt><dd id="abgeschnitten"></dd></div>
+            <div><dt>Pro Sekunde</dt><dd id="tempo"></dd></div>
+          </dl>
+          <p class="leise" id="erwartung"></p>
+        </section>
+
+        <ol id="zuege" class="zuege" aria-label="Bisherige Züge" tabindex="0"></ol>
+
+        <div class="fusszeile">
+          <div class="knoepfe">
+            <button type="button" id="zurueck">Zurücknehmen</button>
+            <button type="button" id="tipp">Tipp</button>
+            <button type="button" id="drehen">Brett drehen</button>
+            <button type="button" id="kopieren">Partie kopieren</button>
+          </div>
+          <div class="neu">
+            <span>Neue Partie als</span>
+            <button type="button" id="weiss">Weiß</button>
+            <button type="button" id="schwarz">Schwarz</button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <dialog id="umwandlung" aria-label="Umwandeln in"><p>Umwandeln in</p><div></div></dialog>
+    <dialog id="endfenster" aria-labelledby="ausgang" aria-describedby="grund">
+      <canvas aria-hidden="true"></canvas>
+      <div class="karte">
+        <div id="koenige" class="koenige"></div>
+        <h2 id="ausgang"></h2>
+        <p id="grund"></p>
+        <div id="verlauf"></div>
+        <div class="wahl">
+          <button type="button" id="nochmal" autofocus>Neue Partie</button>
+          <button type="button" id="ansehen">Rückblick ansehen</button>
+        </div>
+      </div>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

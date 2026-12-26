@@ -1,0 +1,933 @@
+:root {
+  --nacht: #07080d;
+  --flaeche: #0d0f17;
+  --perle: #f1ece2;
+  --leise: #a9aab6;
+  --linie: rgb(241 236 226 / 0.2);
+  --blau: #9db4ff;
+  --hell: #c3c8dc;
+  --dunkel: #4c5880;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--nacht);
+  color: var(--perle);
+  font: 400 1rem/1.5 "Hanken Grotesk Variable", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  height: 100vh;
+  height: 100dvh;
+}
+
+h1 {
+  margin: 0;
+  font: 400 2.15rem/1 "Bodoni Moda Variable", serif;
+  font-variation-settings: "opsz" 28;
+  letter-spacing: -0.03em;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--perle);
+  outline-offset: 4px;
+}
+
+.leise {
+  color: var(--leise);
+  font-size: 0.9375rem;
+}
+
+/* ---- Brett ---- */
+
+.buehne {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: clamp(0.75rem, 3vmin, 2.5rem);
+  container-type: size;
+}
+
+.tisch {
+  --seite: min(100cqw - 1.5rem, 100cqh);
+  display: flex;
+  gap: 0.75rem;
+  height: var(--seite);
+}
+
+.brett {
+  position: relative;
+  width: var(--seite);
+}
+
+.gitter {
+  display: grid;
+  grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+
+.gitter button {
+  position: relative;
+  cursor: default;
+}
+
+.gitter .hell {
+  --schrift: var(--dunkel);
+  background: var(--hell);
+}
+
+.gitter .dunkel {
+  --schrift: var(--hell);
+  background: var(--dunkel);
+}
+
+.gitter .eigen {
+  cursor: grab;
+}
+
+.gitter .ziel {
+  cursor: pointer;
+}
+
+.gitter button::before,
+.gitter button::after {
+  position: absolute;
+  color: var(--schrift);
+  font-size: clamp(0.5625rem, 1.5cqmin, 0.8125rem);
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.gitter button::before {
+  content: attr(data-reihe);
+  top: 5%;
+  left: 5%;
+}
+
+.gitter button::after {
+  content: attr(data-linie);
+  right: 5%;
+  bottom: 5%;
+}
+
+.gitter .zuletzt {
+  box-shadow: inset 0 0 0 100vmax rgb(255 214 120 / 0.38);
+}
+
+.gitter .gewaehlt {
+  box-shadow: inset 0 0 0 100vmax rgb(255 214 120 / 0.62);
+}
+
+.gitter .schach {
+  background-image: radial-gradient(circle, rgb(226 52 60 / 0.95) 20%, transparent 75%);
+}
+
+/* Ein Punkt auf freien Zielfeldern, ein Ring um Figuren, die man schlagen kann. */
+.gitter .ziel {
+  background-image: radial-gradient(circle, rgb(7 8 13 / 0.5) 17%, transparent 18.500%);
+}
+
+.gitter .ziel:has(svg) {
+  background-image: radial-gradient(circle, transparent 60%, rgb(7 8 13 / 0.5) 61%);
+}
+
+.gitter :focus-visible {
+  z-index: 1;
+  outline: 3px solid var(--nacht);
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 7px var(--perle);
+}
+
+.figur {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.figur .detail {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.weiss {
+  fill: #fdfaf3;
+  stroke: #1b1f30;
+}
+
+.schwarz {
+  fill: #171a28;
+  stroke: #05060a;
+}
+
+.schwarz .detail {
+  stroke: #aab4d6;
+}
+
+.schwebt {
+  z-index: 5;
+  filter: drop-shadow(0 0.5rem 0.5rem rgb(0 0 0 / 0.4));
+}
+
+.pfeile {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pfeile path {
+  fill: #10142a;
+}
+
+.pfeile .bester {
+  fill: #ffcf66;
+}
+
+.pfeile .tipp {
+  fill: #7ce0a3;
+}
+
+.pfeile .fehler {
+  fill: #e5484d;
+}
+
+/* Heller Teil: So gut steht Weiß. */
+.waage {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 0.75rem;
+  background: #262b40;
+}
+
+.waage.gedreht {
+  justify-content: flex-start;
+}
+
+.waage div {
+  height: var(--weiss, 50%);
+  background: var(--perle);
+  transition: height 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---- Tafel ---- */
+
+.tafel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.5rem 1.75rem;
+  overflow-y: auto;
+  background: var(--flaeche);
+}
+
+.lage {
+  font-size: 1.1875rem;
+}
+
+.stufen {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.stufen legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+
+.stufen > div {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--linie);
+  background: var(--linie);
+}
+
+.stufen button {
+  padding: 0.45rem 0;
+  background: var(--flaeche);
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+
+.stufen button:hover {
+  background: #1f212a;
+}
+
+.stufen button[aria-pressed="true"] {
+  background: var(--perle);
+  color: var(--nacht);
+}
+
+.denken {
+  display: grid;
+  gap: 0.6rem;
+  padding-block: 1rem;
+  border-block: 1px solid var(--linie);
+}
+
+.denken dl {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+}
+
+.denken dl div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.denken dt {
+  color: var(--leise);
+}
+
+.denken dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Platz für zwei Zeilen, damit die Tafel beim Denken nicht hüpft. */
+#erwartung {
+  min-height: 3em;
+}
+
+.schalter {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+}
+
+.schalter input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--blau);
+}
+
+.zuege {
+  flex: 1 1 6rem;
+  min-height: 6rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  counter-reset: zug;
+  font-variant-numeric: tabular-nums;
+}
+
+.zuege li {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr 1fr;
+  counter-increment: zug;
+}
+
+.zuege li::before {
+  content: counter(zug) ".";
+  color: var(--leise);
+}
+
+.fusszeile {
+  position: sticky;
+  bottom: -1.5rem;
+  display: grid;
+  gap: 0.8rem;
+  margin: auto -1.75rem -1.5rem;
+  padding: 0.9rem 1.75rem 1.1rem;
+  border-top: 1px solid var(--linie);
+  background: var(--flaeche);
+}
+
+.knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+}
+
+.knoepfe button {
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--perle);
+}
+
+.knoepfe button:hover:enabled {
+  border-color: transparent;
+}
+
+.neu {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.neu button {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--perle);
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+
+.neu button:hover {
+  background: var(--perle);
+  color: var(--nacht);
+}
+
+#umwandlung {
+  padding: 1.25rem;
+  border: 1px solid var(--linie);
+  background: #2c3350;
+  color: var(--perle);
+}
+
+dialog::backdrop {
+  background: rgb(7 8 13 / 0.6);
+}
+
+#umwandlung div {
+  display: grid;
+  grid-template-columns: repeat(4, 4.5rem);
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+#umwandlung button {
+  height: 4.5rem;
+  background: var(--hell);
+}
+
+#umwandlung button:hover {
+  background: #ffe1a0;
+}
+
+/* ---- Rückblick ---- */
+
+.rueckblick {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.kurve {
+  position: relative;
+  height: 7rem;
+  background: #262b40;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.kurve svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.kurve path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.kurve .flaeche {
+  fill: #c3c8dc;
+}
+
+.kurve .mitte {
+  stroke: rgb(120 130 165 / 0.7);
+  stroke-dasharray: 3 4;
+}
+
+.kurve .linie {
+  stroke: var(--blau);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.kurve span {
+  position: absolute;
+  left: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.kurve .oben {
+  top: 0.5rem;
+  color: #dfe3f2;
+}
+
+.kurve .unten {
+  bottom: 0.5rem;
+  color: #1b1f30;
+}
+
+.kurve i {
+  position: absolute;
+  pointer-events: none;
+}
+
+.kurve .punkt {
+  width: 1rem;
+  height: 1rem;
+  margin: -0.5rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #e5484d;
+}
+
+.kurve .zeiger {
+  top: 0 !important;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #f7b52c;
+}
+
+.deutung h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+/* Platz für vier Zeilen, damit die Knöpfe beim Blättern stehen bleiben. */
+.tafel .deutung {
+  min-height: 9.1rem;
+}
+
+.schritte {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+}
+
+.schritte button {
+  min-height: 2.5rem;
+  border: 1px solid var(--linie);
+}
+
+.schritte button:hover:enabled {
+  border-color: var(--perle);
+}
+
+.im-ablauf .deutung {
+  min-height: 0;
+}
+
+.schritte button:nth-child(n + 5) {
+  grid-column: span 2;
+}
+
+.schritte .wichtig {
+  background: var(--perle);
+  color: var(--nacht);
+}
+
+.schritte .wichtig:hover:enabled {
+  background: #ffcf66;
+}
+
+.im-fenster .schritte,
+.im-fenster .bilanz,
+.im-fenster [data-teil="stand"] {
+  display: none;
+}
+
+/* Beim Rückblick zählt die Partie. Was die KI beim Spielen dachte, macht dafür Platz. */
+.im-rueckblick :is(.denken, .stufen),
+.im-ablauf :is(.zuege, .fusszeile) {
+  display: none;
+}
+
+.ablauf {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--linie);
+  list-style: none;
+}
+
+.ablauf button {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.45rem 0.5rem;
+  border-bottom: 1px solid var(--linie);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.ablauf strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ablauf button:hover {
+  background: #1f212a;
+}
+
+.ablauf .gezeigt,
+.ablauf .gezeigt:hover {
+  background: #7ce0a3;
+  color: var(--nacht);
+}
+
+.bilanz {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.bilanz caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.bilanz th {
+  padding: 0.1rem 0;
+  font-weight: 400;
+}
+
+.bilanz thead th {
+  color: var(--leise);
+  font-size: 0.8125rem;
+}
+
+.bilanz tbody th {
+  text-align: left;
+}
+
+.zuege .ungenau {
+  color: #f7c65c;
+}
+
+.zuege .falsch {
+  color: #ff8b8e;
+}
+
+.im-fenster .kurve:focus-visible {
+  outline-color: var(--nacht);
+}
+
+.zuege.anklickbar span {
+  justify-self: start;
+  padding-inline: 0.4rem;
+  margin-inline: -0.4rem;
+  cursor: pointer;
+}
+
+.zuege.anklickbar span:hover {
+  background: #1f212a;
+}
+
+.zuege .gezeigt,
+.zuege.anklickbar .gezeigt:hover {
+  background: var(--perle);
+  color: var(--nacht);
+}
+
+/* ---- Ende der Partie ---- */
+
+#endfenster {
+  width: min(27rem, 100vw - 2rem);
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: var(--nacht);
+}
+
+#endfenster::backdrop {
+  background: rgb(7 8 13 / 0.72);
+  backdrop-filter: blur(5px);
+  animation: einblenden 0.4s;
+}
+
+#endfenster[data-ausgang="niederlage"]::backdrop {
+  background: rgb(7 8 13 / 0.84);
+}
+
+/* Die Farbe am oberen Rand verrät den Ausgang auf einen Blick. */
+[data-ausgang="sieg"] {
+  --ton: #f0b429;
+}
+
+[data-ausgang="niederlage"] {
+  --ton: #d64550;
+}
+
+[data-ausgang="remis"] {
+  --ton: #6f86d6;
+}
+
+/* Das Konfetti fliegt über dem ganzen Bildschirm, auch vor der Karte. */
+#endfenster canvas {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.karte {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  max-height: calc(100dvh - 2rem);
+  padding: 1.5rem 1.75rem 1.5rem;
+  overflow-y: auto;
+  border-top: 0.6rem solid var(--ton);
+  background: var(--perle);
+  box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 0.6);
+  text-align: center;
+  animation: auftauchen 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.karte h2 {
+  margin: 0;
+  font: 500 2.75rem/1.05 "Bodoni Moda Variable", serif;
+  font-variation-settings: "opsz" 28;
+  letter-spacing: -0.03em;
+}
+
+.koenige {
+  display: flex;
+  justify-content: center;
+  height: 6rem;
+}
+
+.koenige .figur {
+  width: 6rem;
+  transform-origin: 50% 88%;
+}
+
+[data-ausgang="sieg"] .koenige .figur {
+  animation: huepfen 0.7s 0.35s cubic-bezier(0.3, 0, 0.4, 1) 3;
+}
+
+/* Der geschlagene König kippt um, wie beim Aufgeben am echten Brett. */
+[data-ausgang="niederlage"] .koenige .figur {
+  transform: translate(-28%, -18%) rotate(82deg);
+  animation: umfallen 1s 0.4s cubic-bezier(0.5, 0, 0.75, 0.4) backwards;
+}
+
+.wahl {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.wahl button {
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--nacht);
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+
+.wahl button:focus-visible {
+  outline-color: var(--nacht);
+}
+
+#verlauf {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+#nochmal,
+.wahl button:hover {
+  background: var(--nacht);
+  color: var(--perle);
+}
+
+#nochmal:hover {
+  background: var(--dunkel);
+}
+
+@keyframes einblenden {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes auftauchen {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.94);
+  }
+}
+
+@keyframes huepfen {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  15% {
+    transform: scale(1.08, 0.9);
+  }
+
+  50% {
+    transform: translateY(-1.1rem) scale(0.97, 1.05);
+  }
+}
+
+@keyframes umfallen {
+  0% {
+    transform: none;
+  }
+
+  70% {
+    transform: translate(-28%, -18%) rotate(86deg);
+  }
+
+  85% {
+    transform: translate(-28%, -18%) rotate(76deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .karte,
+  .koenige .figur,
+  #endfenster::backdrop {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 48rem) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    height: auto;
+  }
+
+  .buehne {
+    height: 100vw;
+    max-height: 75svh;
+    padding: 0.75rem;
+  }
+
+  .tisch {
+    gap: 0.5rem;
+  }
+
+  .tafel {
+    gap: 1.25rem;
+    padding: 0.75rem 1.5rem 1.5rem;
+    overflow: visible;
+  }
+
+  .zuege {
+    flex: none;
+    max-height: 12rem;
+  }
+
+  /* Auf dem Handy gehören die Knöpfe direkt unter das Brett. */
+  .tafel > :nth-child(-n + 2) {
+    order: -2;
+  }
+
+  .rueckblick {
+    order: -2;
+  }
+
+  /* Beim Lesen der Kommentare bleibt das Brett im Blick. */
+  .im-rueckblick .buehne {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    background: var(--nacht);
+  }
+
+  .fusszeile {
+    position: static;
+    order: -1;
+    margin: 0;
+    padding: 0 0 1.25rem;
+    border-top: 0;
+    border-bottom: 1px solid var(--linie);
+  }
+
+  .karte {
+    padding-inline: 1.25rem;
+  }
+
+  .karte h2 {
+    font-size: 2.25rem;
+  }
+
+  .wahl {
+    gap: 0.5rem;
+  }
+
+  .wahl button {
+    padding-inline: 0.8rem;
+  }
+
+  .denken {
+    border-bottom: 0;
+  }
+
+  #umwandlung div {
+    grid-template-columns: repeat(4, 3.75rem);
+  }
+
+  #umwandlung button {
+    height: 3.75rem;
+  }
+}
